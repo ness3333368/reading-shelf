@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>閱讀書櫃</title>
+<link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("rs.theme")||"light"}catch(e){}</script>
+</head>
+<body>
+<header class="bar" id="bar"></header>
+<main class="wrap" id="main">載入中…</main>
+<script src="app.js"></script>
+<script>initBook().catch(e => { document.getElementById("main").textContent = "載入失敗：" + e.message; });</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+:root, html {
+  --fs: 18px;
+  --bg: #ffffff; --fg: #1f2328; --muted: #656d76; --card: #f6f8fa;
+  --line: #d0d7de; --accent: #0969da; --accent-fg: #ffffff; --ok: #1a7f37; --warn: #9a6700;
+}
+html[data-theme="sepia"] {
+  --bg: #f5ecd7; --fg: #3b2f20; --muted: #7a6a52; --card: #ede1c6;
+  --line: #d6c7a5; --accent: #8a5a1f; --accent-fg: #fffaf0; --ok: #4f6b25; --warn: #8a5a1f;
+}
+html[data-theme="dark"] {
+  --bg: #16181d; --fg: #e6e6e6; --muted: #9aa3ad; --card: #20242b;
+  --line: #343a43; --accent: #6cb6ff; --accent-fg: #0d1117; --ok: #57ab5a; --warn: #c69026;
+}
+* { box-sizing: border-box; }
+html { font-size: var(--fs); }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", sans-serif;
+  line-height: 1.85; -webkit-text-size-adjust: 100%;
+}
+a { color: var(--accent); }
+.wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.1rem 4rem; }
+
+/* top bar */
+.bar {
+  position: sticky; top: 0; z-index: 10; background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.bar .wrap { display: flex; align-items: center; gap: .6rem; padding-top: .5rem; padding-bottom: .5rem; flex-wrap: wrap; }
+.bar .title { font-weight: 700; margin-right: auto; text-decoration: none; color: var(--fg); }
+.ctrl { display: flex; gap: .25rem; align-items: center; }
+button, .btn {
+  font: inherit; font-size: .85rem; color: var(--fg); background: var(--card);
+  border: 1px solid var(--line); border-radius: .5rem; padding: .3rem .7rem; cursor: pointer;
+}
+button.on, .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+
+/* tabs */
+.tabs { display: flex; gap: .4rem; margin: 1.2rem 0; flex-wrap: wrap; }
+.tabs button { font-size: .95rem; }
+
+h1 { font-size: 1.6rem; line-height: 1.4; margin: 1.4rem 0 .3rem; }
+h2 { font-size: 1.25rem; margin: 2rem 0 .6rem; }
+h3 { font-size: 1.08rem; margin: 1.4rem 0 .4rem; }
+.meta { color: var(--muted); font-size: .9rem; }
+
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: .8rem;
+  padding: 1rem 1.2rem; margin: 1rem 0;
+}
+.card h3 { margin-top: 0; }
+.label { font-size: .8rem; color: var(--muted); font-weight: 700; letter-spacing: .05em; }
+.say { border-left: 4px solid var(--accent); padding-left: .8rem; margin: .4rem 0; }
+.avoid { color: var(--warn); }
+
+/* toc */
+.chap { margin: .3rem 0; }
+.chap summary { cursor: pointer; padding: .3rem 0; }
+.chap ul { margin: .2rem 0 .6rem; color: var(--muted); }
+.st { font-size: .75rem; border-radius: 1rem; padding: 0 .5rem; margin-left: .4rem; border: 1px solid var(--line); }
+.st.read { color: var(--ok); border-color: var(--ok); }
+.st.partial { color: var(--warn); border-color: var(--warn); }
+.st.unread { color: var(--muted); }
+
+/* card list */
+.cardnav { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .5rem; }
+
+/* form */
+label.f { display: block; margin: .9rem 0 .2rem; font-weight: 700; font-size: .95rem; }
+textarea, input[type=text], input[type=password], input[type=date] {
+  width: 100%; font: inherit; font-size: 1rem; color: var(--fg); background: var(--bg);
+  border: 1px solid var(--line); border-radius: .5rem; padding: .5rem .7rem;
+}
+textarea { min-height: 4.5rem; resize: vertical; }
+.row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin-top: 1rem; }
+.msg { font-size: .9rem; }
+.msg.ok { color: var(--ok); } .msg.err { color: #cf222e; }
+
+.entry { border-top: 1px dashed var(--line); padding: .8rem 0; }
+.entry .when { font-weight: 700; }
+.entry dl { margin: .3rem 0; }
+.entry dt { font-size: .8rem; color: var(--muted); margin-top: .4rem; }
+.entry dd { margin: 0; white-space: pre-wrap; }
+
+.shelf a.book { display: block; text-decoration: none; color: var(--fg); }
+.shelf a.book:hover .card { border-color: var(--accent); }
+
+dialog { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: .8rem; max-width: 34rem; width: 92%; }
+dialog::backdrop { background: rgba(0,0,0,.4); }
