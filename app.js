@@ -183,13 +183,23 @@ function renderHighlights() {
     <li><strong>${esc(h.text)}</strong><br><span class="meta">${esc(h.source)}</span>　${esc(h.why)}</li>`).join("")}</ol>`;
 }
 
+// 依 cardsStart（第 1 張的日期）算出今天是第幾張；沒設定就是第 1 張
+function todayCardIndex() {
+  if (!BOOK.cardsStart) return 0;
+  const [y, m, d] = BOOK.cardsStart.split("-").map(Number);
+  const now = new Date();
+  const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(y, m - 1, d)) / 864e5);
+  return Math.min(BOOK.cards.length - 1, Math.max(0, days));
+}
 function renderCards(el, cardId) {
-  const idx = Math.max(0, BOOK.cards.findIndex((c) => c.id === cardId));
+  const tIdx = todayCardIndex();
+  const found = BOOK.cards.findIndex((c) => c.id === cardId);
+  const idx = found >= 0 ? found : tIdx;
   const c = BOOK.cards[idx];
   const today = stamp().slice(0, 10);
   el.innerHTML = `
     <div class="cardnav">${BOOK.cards.map((x, i) =>
-      `<button data-card="${x.id}" class="${i === idx ? "on" : ""}">第 ${i + 1} 張</button>`).join("")}</div>
+      `<button data-card="${x.id}" class="${i === idx ? "on" : ""}">第 ${i + 1} 張${i === tIdx ? "・今天" : ""}</button>`).join("")}</div>
     <div class="card">
       <h3>🃏 ${esc(c.title)}</h3>
       <div class="meta">出處：${esc(c.source)}</div>
