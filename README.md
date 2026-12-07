@@ -1,7 +1,7 @@
 # 閱讀書櫃 reading-shelf
 
 用 GitHub Pages 發布的讀書筆記網頁：章節、做法、劃線、每日小卡。
-心得**不放在這裡**，會用 GitHub API 寫進私人 repo `reading-notes`。
+目前只放閱讀內容，沒有心得表單。（app.js 裡保留了寫入私人 repo `reading-notes` 的程式，之後要開再接回來。）
 
 ## 檔案
 - `index.html`：書櫃首頁
@@ -14,6 +14,3 @@
 1. 照 `books/karl-witte.json` 的格式新增 `books/<新id>.json`
 2. 在 `books/index.json` 的 `books` 陣列加一筆
 
-## 心得存放
-右上角 ⚙︎ 貼上 fine-grained token（只開 `reading-notes` 的 Contents 讀寫權限）。
-token 只存在各台電腦的瀏覽器 localStorage，不會進到這個 repo。

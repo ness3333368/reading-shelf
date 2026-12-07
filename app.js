@@ -26,7 +26,6 @@ function renderBar(titleHtml) {
         `<button data-size="${k}" class="${k === size ? "on" : ""}">${k}</button>`).join("")}</div>
       <div class="ctrl" aria-label="配色">${Object.entries(THEMES).map(([k, v]) =>
         `<button data-th="${k}" class="${k === theme ? "on" : ""}">${v}</button>`).join("")}</div>
-      <button id="btnSettings" title="心得存放設定">⚙︎</button>
     </div>`;
   $("#bar").onclick = (e) => {
     const b = e.target.closest("button"); if (!b) return;
@@ -186,7 +185,6 @@ function renderHighlights() {
 function renderCards(el, cardId) {
   const idx = Math.max(0, BOOK.cards.findIndex((c) => c.id === cardId));
   const c = BOOK.cards[idx];
-  const today = stamp().slice(0, 10);
   el.innerHTML = `
     <div class="cardnav">${BOOK.cards.map((x, i) =>
       `<button data-card="${x.id}" class="${i === idx ? "on" : ""}">第 ${i + 1} 張</button>`).join("")}</div>
@@ -198,59 +196,11 @@ function renderCards(el, cardId) {
       <div class="say">「${esc(c.say)}」</div>
       ${c.avoid ? `<p class="avoid"><span class="label">避免</span><br>${esc(c.avoid)}</p>` : ""}
     </div>
-    <h2>寫心得</h2>
-    <form id="f">
-      <label class="f">日期</label><input type="date" name="date" value="${today}">
-      ${c.questions.map((q, i) => `<label class="f">思考題 ${i + 1}：${esc(q)}</label><textarea name="q${i}"></textarea>`).join("")}
-      <label class="f">今天做了什麼</label><textarea name="did"></textarea>
-      <label class="f">孩子的反應</label><textarea name="reaction"></textarea>
-      <label class="f">下次怎麼調整</label><textarea name="next"></textarea>
-      <div class="row"><button class="btn primary" type="submit">送出</button><span class="msg" id="fMsg"></span></div>
-    </form>
-    <h2>之前的心得</h2><div id="hist" class="meta">載入中…</div>`;
+    <div class="card">
+      <span class="label">思考題</span>
+      <ol>${c.questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ol>
+    </div>`;
   el.querySelector(".cardnav").onclick = (e) => {
     const b = e.target.closest("button"); if (b) location.hash = `cards/${b.dataset.card}`;
   };
-  // 草稿暫存在這台電腦，避免沒送出就關掉
-  const form = $("#f", el), draftKey = `rs.draft.${BOOK.id}.${c.id}`;
-  try { const d = JSON.parse(LS.get(draftKey, "{}")); for (const [k, v] of Object.entries(d)) if (form[k] && k !== "date") form[k].value = v; } catch {}
-  form.oninput = () => LS.set(draftKey, JSON.stringify(Object.fromEntries(new FormData(form))));
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    const fd = Object.fromEntries(new FormData(form));
-    const msg = $("#fMsg", el);
-    const entry = {
-      book: BOOK.id, card: c.id, cardTitle: c.title, date: fd.date || today, savedAt: new Date().toISOString(),
-      answers: c.questions.map((q, i) => ({ question: q, answer: fd[`q${i}`] || "" })),
-      did: fd.did || "", reaction: fd.reaction || "", next: fd.next || "",
-    };
-    if (![...entry.answers.map((a) => a.answer), entry.did, entry.reaction, entry.next].some((s) => s.trim())) {
-      msg.textContent = "至少寫一格再送出。"; msg.className = "msg err"; return;
-    }
-    const btn = form.querySelector("button[type=submit]"); btn.disabled = true;
-    msg.textContent = "送出中…"; msg.className = "msg";
-    try {
-      await saveEntry(BOOK.id, c.id, entry);
-      LS.del(draftKey); form.reset(); form.date.value = today;
-      msg.textContent = "已存到私人 repo ✓"; msg.className = "msg ok";
-      loadHist();
-    } catch (err) { msg.textContent = "沒存成功（草稿還留著）：" + err.message; msg.className = "msg err"; }
-    btn.disabled = false;
-  };
-  const loadHist = async () => {
-    const h = $("#hist", el);
-    if (!LS.get("rs.token", "")) { h.innerHTML = `還沒設定 token，所以看不到也存不了心得。<button id="goSet">設定</button>`; $("#goSet", h).onclick = openSettings; return; }
-    try {
-      const list = await loadEntries(BOOK.id, c.id);
-      h.className = "";
-      h.innerHTML = list.length ? list.map((x) => `
-        <div class="entry"><div class="when">${esc(x.date)}</div><dl>
-          ${(x.answers || []).filter((a) => a.answer).map((a) => `<dt>${esc(a.question)}</dt><dd>${esc(a.answer)}</dd>`).join("")}
-          ${x.did ? `<dt>今天做了什麼</dt><dd>${esc(x.did)}</dd>` : ""}
-          ${x.reaction ? `<dt>孩子的反應</dt><dd>${esc(x.reaction)}</dd>` : ""}
-          ${x.next ? `<dt>下次怎麼調整</dt><dd>${esc(x.next)}</dd>` : ""}
-        </dl></div>`).join("") : `<p class="meta">這張卡還沒有心得。</p>`;
-    } catch (err) { h.textContent = "讀取失敗：" + err.message; }
-  };
-  loadHist();
 }
