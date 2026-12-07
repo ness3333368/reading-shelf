@@ -143,7 +143,7 @@ async function initBook() {
     <h1>${esc(BOOK.title)}</h1>
     <div class="meta">${esc(BOOK.author)}｜${esc(BOOK.publisher)}｜整理：${esc(BOOK.updated)}</div>
     <div class="tabs" id="tabs">
-      ${[["cards", "每日小卡"], ["methods", "10 個做法"], ["highlights", "劃線"], ["toc", "章節"]].map(([k, v]) =>
+      ${[["cards", "每日小卡"], ["methods", "做法"], ["highlights", "劃線"], ["toc", "章節摘要"]].map(([k, v]) =>
         `<button data-tab="${k}">${v}</button>`).join("")}
     </div>
     <div id="tab"></div>`;
@@ -168,6 +168,7 @@ function renderToc() {
   const lab = { read: "已讀", partial: "部分", unread: "未讀" };
   return `<p class="meta">${esc(BOOK.unread)}</p>` + BOOK.chapters.map((c) => `
     <details class="chap"><summary>${esc(c.title)}<span class="st ${c.status}">${lab[c.status]}</span></summary>
+    ${c.summary ? `<p class="chapsum">${esc(c.summary)}</p>` : ""}
     ${c.sections.length ? `<ul>${c.sections.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}</details>`).join("");
 }
 function renderMethods() {
